@@ -8,7 +8,7 @@ const maskIban = (s) => (s ? `${s.slice(0, 4)} **** **** **** ${s.slice(-4)}` : 
 const groupIban = (s) => s.replace(/(.{4})/g, '$1 ').trim();
 
 export const personnelTabs = (active) => (can('roles.edit') ? `<div class="tabs" style="margin-bottom:16px">
-  <a href="#/personel" class="${active === 'personel' ? 'active' : ''}">Personel</a>
+  <a href="#/personel" class="${active === 'personel' ? 'active' : ''}">Personel ve kullanıcılar</a>
   <a href="#/roller" class="${active === 'roller' ? 'active' : ''}">Roller ve yetkiler</a></div>` : '');
 
 let roles = [];
@@ -33,12 +33,14 @@ export async function pagePersonnel(param) {
   if (param) return pagePerson(Number(param));
   const users = await api('GET', '/api/users');
 
-  main.innerHTML = `<div class="card-head"><h1 style="margin:0">Personel</h1>
-      ${can('personnel.edit') ? '<button type="button" data-new>+ Yeni personel</button>' : ''}</div>
+  main.innerHTML = `<div class="card-head"><h1 style="margin:0">Personel ve kullanıcılar</h1>
+      ${can('personnel.edit') ? '<button type="button" data-new>+ Yeni kullanıcı</button>' : ''}</div>
     ${personnelTabs('personel')}
-    <section class="card" data-new-card hidden><h2>Yeni personel</h2>
+    <section class="card" data-new-card hidden><h2>Yeni kullanıcı</h2>
+      <p class="hint" style="margin:0 0 12px">Uygulamaya giren herkes personel kartıyla tanımlanır. Parolayı boş bırakırsanız
+        kişinin kendi parolasını belirleyeceği tek kullanımlık davet bağlantısı oluşur.</p>
       <form class="grid" data-new-form>${generalFields(true)}
-        <div class="actions full"><button type="submit">Personeli oluştur</button><button type="button" class="secondary" data-cancel>Vazgeç</button></div>
+        <div class="actions full"><button type="submit">Kullanıcıyı oluştur</button><button type="button" class="secondary" data-cancel>Vazgeç</button></div>
       </form></section>
     <section class="card">
       <div class="filters"><label>Ara<input type="search" data-search placeholder="Ad, ünvan, departman"></label>
