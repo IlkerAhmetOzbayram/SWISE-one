@@ -1,15 +1,23 @@
 // İnternete açık çalışma için güvenlik önlemleri
 const { HttpError } = require('./http');
 
-function securityHeaders({ production }) {
+// Teams açıksa uygulama yalnızca Microsoft Teams / Microsoft 365 sayfalarının içinde gösterilebilir;
+// değilse hiçbir sitenin içinde gösterilemez (tıklama tuzağına karşı)
+const TEAMS_HOSTS = 'https://teams.microsoft.com https://*.teams.microsoft.com https://*.cloud.microsoft '
+  + 'https://*.office.com https://*.microsoft365.com';
+
+function securityHeaders(config) {
   return (req, res, next) => {
+    const ancestors = config.teamsEnabled ? `'self' ${TEAMS_HOSTS}` : "'none'";
+    // Teams kitaplığı güvenilir Teams adreslerinin güncel listesini Microsoft'tan indirir
+    const connect = config.teamsEnabled ? "connect-src 'self' https://res.cdn.office.net; " : '';
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('X-Frame-Options', 'DENY');
+    if (!config.teamsEnabled) res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'same-origin');
     res.setHeader('Content-Security-Policy',
-      "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; " +
-      "object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
-    if (production) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+      `default-src 'self'; ${connect}img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; ` +
+      `object-src 'none'; frame-ancestors ${ancestors}; base-uri 'self'; form-action 'self'`);
+    if (config.production) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
     next();
   };
 }

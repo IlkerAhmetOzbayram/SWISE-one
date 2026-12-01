@@ -10,4 +10,5 @@ module.exports = [
   require('./007-teklif'),
   require('./008-muhasebe'),
   require('./009-giris-baglantisi'),
+  require('./010-microsoft-hesabi'),
 ];

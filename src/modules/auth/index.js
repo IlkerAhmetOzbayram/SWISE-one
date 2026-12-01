@@ -1,12 +1,13 @@
 // İlk kurulum, giriş/çıkış ve kullanıcının kendi parolası
 const express = require('express');
-const { one, run, tx } = require('../../db');
-const { HttpError, bad } = require('../../lib/http');
+const { one, all, run, tx } = require('../../db');
+const { HttpError, bad, asyncHandler } = require('../../lib/http');
 const { str } = require('../../lib/validate');
 const { hashPassword, verifyPassword, startSession, clearSessionCookie, getToken, auth } = require('../../lib/auth');
 const { createLoginLimiter } = require('../../lib/security');
 const { findPasswordLink, markUsed } = require('../../lib/password-links');
 const config = require('../../config');
+const { verifyAccessToken } = require('../../lib/entra');
 const audit = require('../../lib/audit');
 
 const router = express.Router();
@@ -81,6 +82,40 @@ router.post('/api/password-link/:token', (req, res) => {
   startSession(res, link.user_id);
   res.json({ ok: true });
 });
+
+// Teams içinden giriş: Teams'in verdiği Microsoft belirteci doğrulanır, kişi SWISE One kullanıcısıyla eşleştirilir.
+// Yalnızca SWISE One'da tanımlı ve aktif kişiler girebilir; ilk girişte e-posta ile bulunur, sonra Microsoft kimliğiyle.
+// Parola girişindeki deneme sınırı uygulanmaz: belirteç tahmin edilemez, ofisteki ortak IP de kilitlenmez.
+router.post('/api/auth/teams', asyncHandler(async (req, res) => {
+  if (!config.teamsEnabled) throw new HttpError(404, 'Teams ile giriş ayarlı değil');
+  let who;
+  try {
+    who = await verifyAccessToken(req.body.token);
+  } catch (err) {
+    audit.record(req, 'login_failed', 'users', null, { kaynak: 'teams', neden: err.message }, null);
+    throw new HttpError(401, `Microsoft girişi doğrulanamadı: ${err.message}`);
+  }
+  const user = tx(() => {
+    let u = one('SELECT id, active FROM users WHERE ms_oid = ?', who.oid);
+    if (!u && who.email) {
+      const matches = all('SELECT id, active FROM users WHERE lower(email) = ? AND ms_oid IS NULL', who.email);
+      if (matches.length > 1) throw new HttpError(409, `${who.email} e-postası birden fazla personelde kayıtlı; yöneticiniz düzeltmeli`);
+      u = matches[0];
+      if (u) {
+        run('UPDATE users SET ms_oid = ? WHERE id = ?', who.oid, u.id);
+        audit.record(req, 'ms_link', 'users', u.id, { email: who.email }, u.id);
+      }
+    }
+    return u;
+  });
+  if (!user || !user.active) {
+    audit.record(req, 'login_failed', 'users', user?.id ?? null, { kaynak: 'teams', email: who.email }, null);
+    throw new HttpError(403, `${who.email || 'Bu Microsoft hesabı'} SWISE One'da aktif bir kullanıcı değil. Yöneticinizden personel kartınıza bu e-postayı eklemesini isteyin.`);
+  }
+  startSession(res, user.id, { embedded: true });
+  audit.record(req, 'login', 'users', user.id, { kaynak: 'teams' }, user.id);
+  res.json({ ok: true });
+}));
 
 router.post('/api/logout', (req, res) => {
   const token = getToken(req);

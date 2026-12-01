@@ -1,6 +1,7 @@
 // Uygulama girişi: oturum kontrolü, yetkiye göre menü ve sayfa yönlendirme
 import { state, can, $, api, esc, loadRefs } from './core.js';
 import { showLogin, showSetup, showSetupCommand, showPasswordLink } from './pages/auth.js';
+import { teamsMode, teamsSignIn, showTeamsConfig, enterTeamsLayout, showTeamsCookieBlocked } from './teams.js';
 import { pageActivities } from './pages/activities.js';
 import { pageExpenses } from './pages/expenses.js';
 import { pageReport } from './pages/report.js';
@@ -76,6 +77,8 @@ function route() {
   current.render(current === target ? param : undefined, current === target ? sub : undefined);
 }
 
+let teamsTried = false;
+
 async function boot() {
   // Davet / parola sıfırlama bağlantısı oturumdan bağımsız açılır
   const link = location.hash.match(/^#\/parola\/([A-Za-z0-9_-]+)$/);
@@ -83,16 +86,26 @@ async function boot() {
     state.user = null;
     return showPasswordLink(link[1], boot);
   }
+  if (teamsMode === 'ayar') return showTeamsConfig();
   try {
     state.user = await api('GET', '/api/me');
   } catch {
     state.user = null;
+    // Teams sekmesi: Microsoft hesabıyla otomatik giriş
+    // Giriş bir kez denenir; çerez yine gelmezse (tarayıcı engeli) döngüye girilmez
+    if (teamsMode && !teamsTried) {
+      teamsTried = true;
+      if (await teamsSignIn()) return boot();
+      return;
+    }
+    if (teamsMode) return showTeamsCookieBlocked();
     const { needsSetup, webSetup } = await api('GET', '/api/setup');
     if (needsSetup) return webSetup ? showSetup(boot) : showSetupCommand();
     return showLogin(boot);
   }
   await loadRefs();
-  $('#topbar').hidden = false;
+  $('#topbar').hidden = Boolean(teamsMode);
+  if (teamsMode) enterTeamsLayout();
   // Yer kazanmak için rol yalnızca ipucunda gösterilir
   $('#meName').innerHTML = `<a href="#/personel/${state.user.id}" class="me-link" title="${esc(state.user.role_name || '')}">${esc(state.user.full_name)}</a>`;
   // Girişsiz geliştirme modunda çıkış anlamsız; uyarı gösterilir
