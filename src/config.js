@@ -23,5 +23,9 @@ module.exports = {
   backupKeep: Number(process.env.BACKUP_KEEP) || 14,
   // Bulutta HTTPS arkasında çalışırken: NODE_ENV=production ve (proxy varsa) TRUST_PROXY=1
   production: process.env.NODE_ENV === 'production',
+  // Microsoft Entra ID uygulama kaydı (Teams içinden Microsoft hesabıyla giriş).
+  // İkisi de tanımlıysa Teams açılır: uygulama Teams içinde gösterilebilir ve Teams ile giriş çalışır.
+  entra: { tenantId: process.env.ENTRA_TENANT_ID || '', clientId: process.env.ENTRA_CLIENT_ID || '' },
+  get teamsEnabled() { return Boolean(this.entra.tenantId && this.entra.clientId); },
   trustProxy: process.env.TRUST_PROXY === '1',
 };

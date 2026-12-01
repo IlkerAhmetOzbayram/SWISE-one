@@ -17,15 +17,21 @@ function verifyPassword(pw, stored) {
 
 const SESSION_DAYS = 30;
 
-// Canlıda (HTTPS) çerez yalnızca şifreli bağlantıda gönderilir
-const cookie = (value, maxAge) =>
-  `sid=${value}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${config.production ? '; Secure' : ''}`;
+// Canlıda (HTTPS) çerez yalnızca şifreli bağlantıda gönderilir.
+// Teams içinde (başka sitenin çerçevesinde) çerez yalnızca SameSite=None; Secure; Partitioned ile gönderilir;
+// "Partitioned" çerezi yalnızca Teams içindeki bu uygulamaya ayırır, üçüncü taraf çerez engeline takılmaz.
+const cookie = (value, maxAge, embedded = false) => (embedded
+  ? `sid=${value}; HttpOnly; SameSite=None; Secure; Partitioned; Path=/; Max-Age=${maxAge}`
+  : `sid=${value}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAge}${config.production ? '; Secure' : ''}`);
 
-function startSession(res, userId) {
+// Teams oturumu kısa tutulur: Microsoft hesabı kapatılan kişinin erişimi en geç bir gün içinde biter
+const TEAMS_SESSION_HOURS = 12;
+
+function startSession(res, userId, { embedded = false } = {}) {
   const token = crypto.randomBytes(32).toString('hex');
-  run('INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)',
-    token, userId, Date.now() + SESSION_DAYS * 864e5);
-  res.setHeader('Set-Cookie', cookie(token, SESSION_DAYS * 86400));
+  const ms = embedded ? TEAMS_SESSION_HOURS * 3600e3 : SESSION_DAYS * 864e5;
+  run('INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)', token, userId, Date.now() + ms);
+  res.setHeader('Set-Cookie', cookie(token, Math.floor(ms / 1000), embedded));
 }
 
 const clearSessionCookie = (res) => res.setHeader('Set-Cookie', cookie('', 0));

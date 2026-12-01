@@ -79,6 +79,9 @@ DB_PATH=$DATA_DIR/data.db
 BACKUP_DIR=$DATA_DIR/backups
 UPLOAD_DIR=$DATA_DIR/uploads
 BACKUP_KEEP=30
+# Microsoft Teams (docs/TEAMS.md): Entra uygulama kaydından sonra doldurun
+# ENTRA_TENANT_ID=
+# ENTRA_CLIENT_ID=
 EOF
   chown root:swise "$ENV_FILE"
   chmod 640 "$ENV_FILE"

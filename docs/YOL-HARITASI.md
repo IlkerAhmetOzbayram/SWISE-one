@@ -106,12 +106,14 @@ Faz 6 kararları (05.11.2026):
 - Sunucu Türkiye'de (veri yurt içinde kalır); sunucu dışı yedek de Türkiye'deki S3 uyumlu depolamaya, şifreli
 - Ekip Microsoft 365 hesabıyla giriş yapacak (6.2); yönetici için parolalı giriş yedek olarak kalır
 - E-fatura entegratörü muhasebeciden öğrenilecek (6.4)
+- Teams: kanal sekmesi olarak (kişisel sekme yok); Teams içinde parola sorulmaz, kişi Microsoft hesabıyla tanınır (11.2026)
 - Sıra: 6.1 bulut ve giriş → 6.2 Microsoft 365 → 6.3 e-imza doğrulama → 6.4 e-fatura → 6.5 banka ekstresi
 
 | Adım | Kapsam | Durum |
 |---|---|---|
 | 6.1 | Bulut kurulum betikleri (nginx, HTTPS, servis, güvenlik duvarı), `swise-one` yönetim komutu (güncelleme + otomatik geri dönüş, yedek, geri yükleme), şifreli sunucu dışı yedek, davet/parola bağlantıları, komutla yönetici oluşturma | ✅ Onaylandı (05.11.2026) — sunucuda kurulum bekliyor |
-| 6.2 | Microsoft ile giriş, teklif/fatura mailinin uygulamadan gönderimi | ⏳ |
+| 6.2a | Microsoft Teams kanal sekmesi: ekran seçimi, Teams içinden Microsoft hesabıyla otomatik giriş, Teams paketi | ✅ Onaylandı (01.12.2026) — Entra kaydı ve canlı sunucu bekliyor |
+| 6.2 | Tarayıcıda Microsoft ile giriş, teklif/fatura mailinin uygulamadan gönderimi | ⏳ |
 | 6.3 | Yüklenen imzalı PDF'in imza doğrulaması | ⏳ |
 | 6.4 | E-fatura / e-arşiv entegratörü | ⏳ |
 | 6.5 | Banka ekstresi yükleme ve faturalarla eşleştirme | ⏳ |

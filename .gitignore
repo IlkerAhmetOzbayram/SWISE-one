@@ -13,3 +13,6 @@ uploads/
 
 .env
 .claude/settings.local.json
+
+# Teams paketi (npm run teams-paketi ile üretilir)
+teams/*.zip

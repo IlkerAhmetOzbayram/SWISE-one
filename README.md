@@ -19,6 +19,7 @@ Tarayıcıda http://localhost:3000 adresini açın. İlk açılışta şirket ad
 (canlıda güvenlik için web'den değil, `npm run yonetici-olustur` / `sudo swise-one yonetici-olustur` komutuyla).
 
 Bulut sunucuya kurulum, güncelleme, yedek ve geri yükleme: [docs/KURULUM.md](docs/KURULUM.md).
+Microsoft Teams kanal sekmesi: [docs/TEAMS.md](docs/TEAMS.md).
 
 Geliştirme sırasında girişsiz çalışmak için:
 
@@ -63,6 +64,7 @@ npm run yonetici-olustur -- <kullanıcı adı> "Ad Soyad"
 | `NO_LOGIN` | — | `1`: girişsiz geliştirme modu (`npm run gelistirme` ile aynı); canlıda yok sayılır |
 | `HOST` | — | Dinlenecek adres; bulutta nginx arkasında `127.0.0.1` |
 | `PUBLIC_URL` | — | Dış adres (örn. `https://one.swise.com.tr`); davet bağlantılarında kullanılır, canlıda zorunlu |
+| `ENTRA_TENANT_ID`, `ENTRA_CLIENT_ID` | — | Microsoft Entra uygulama kaydı; ikisi de tanımlıysa Teams kanal sekmesi ve Teams ile giriş açılır ([docs/TEAMS.md](docs/TEAMS.md)) |
 | `RATES_AUTO` | — | `0`: TCMB kurlarının otomatik çekilmesini kapatır |
 
 ## Veri ve yedekler

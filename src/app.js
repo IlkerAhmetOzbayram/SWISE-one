@@ -19,6 +19,10 @@ function createApp() {
   app.use('/api', sameOrigin);
   app.use(express.static(path.join(__dirname, '..', 'public')));
 
+  // Teams JavaScript kitaplığı (npm paketinden; dış CDN kullanılmaz)
+  app.use('/vendor/teams-js', express.static(path.join(__dirname, '..', 'node_modules', '@microsoft', 'teams-js', 'dist', 'umd')));
+  app.get('/api/teams/status', (req, res) => res.json({ enabled: config.teamsEnabled }));
+
   // Sunucu izleme ve güncelleme sonrası kontrol için (giriş gerekmez, bilgi içermez)
   app.get('/api/health', (req, res) => {
     one('SELECT 1');
