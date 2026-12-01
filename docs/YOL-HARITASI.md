@@ -112,7 +112,7 @@ Faz 6 kararları (05.11.2026):
 | Adım | Kapsam | Durum |
 |---|---|---|
 | 6.1 | Bulut kurulum betikleri (nginx, HTTPS, servis, güvenlik duvarı), `swise-one` yönetim komutu (güncelleme + otomatik geri dönüş, yedek, geri yükleme), şifreli sunucu dışı yedek, davet/parola bağlantıları, komutla yönetici oluşturma | ✅ Onaylandı (05.11.2026) — sunucuda kurulum bekliyor |
-| 6.2a | Microsoft Teams kanal sekmesi: ekran seçimi, Teams içinden Microsoft hesabıyla otomatik giriş, Teams paketi | ✅ Kod tamam — onay bekliyor |
+| 6.2a | Microsoft Teams kanal sekmesi: ekran seçimi, Teams içinden Microsoft hesabıyla otomatik giriş, Teams paketi | ✅ Onaylandı (01.12.2026) — Entra kaydı ve canlı sunucu bekliyor |
 | 6.2 | Tarayıcıda Microsoft ile giriş, teklif/fatura mailinin uygulamadan gönderimi | ⏳ |
 | 6.3 | Yüklenen imzalı PDF'in imza doğrulaması | ⏳ |
 | 6.4 | E-fatura / e-arşiv entegratörü | ⏳ |
